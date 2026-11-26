@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The game — Konami&#x27;s Game Master (Konami, 1986)</title>
+<title>{{ page.title }} — Konami's Game Master (Konami, 1986)</title>
 <style>
 :root{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;--linea:#23262e;
   --rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
@@ -82,36 +82,6 @@ footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--linea);
 .galeria figcaption{color:var(--suave);font-size:13px;margin-top:.5rem}
 audio{display:block;width:100%;max-width:640px;margin:.75rem 0 1.5rem}
 </style>
-<div class="w"><nav class="top"><a href="index.html">Home</a><a href="GETTING-STARTED.html">Start</a><a href="THE-GAME.html" style=color:var(--tinta)>The game</a><a href="THE-SCREENS.html">The screens</a><a href="THE-CARTRIDGE.html">The cartridge</a><a href="THE-CODE.html">The code</a><a href="FINDINGS.html">Findings</a><a href="IN-THE-EMULATOR.html">In the emulator</a><a href="OPEN-QUESTIONS.html">Open questions</a><a href="es/EL-JUEGO.html" style="margin-left:auto;color:var(--oro)">Castellano</a></nav>
-<h1 id="the-game">The game</h1>
-<p>It is not a game.</p>
-<p><img src="imagenes/titulo.png" alt="The title screen"></p>
-<p><em>The title screen, built from the ROM. Of the 16,384 bytes of VRAM, the only one that differs from the emulator is <code>0x39A9</code>: the cursor blinking.</em></p>
-<p>Konami&#x27;s Game Master is a <b>cheat cartridge</b>. It goes in one slot and the game in the other, and from then on the Game Master lets you start on whichever stage you like, with as many lives as you like, freeze the game, save the screen to disk or tape and print it.</p>
-<p>The interesting part is not what it does but <b>that it can do it at all</b>. The Game Master knows nothing about the game beside it until it boots.</p>
-<h2 id="the-three-modes">The three modes</h2>
-<p><img src="imagenes/arranque-1.png" alt="The start-up menu"></p>
-<p><em>The start-up menu, with the chalk pointer aiming at the chosen line. The three pointers are twelve tiles each — <code>0x4FA9</code>, <code>0x4FB5</code> and <code>0x4FC1</code> — painted in the same spot on screen.</em></p>
-<ul><li><b>GAME</b> starts the game with the cheats already in place.</li><li><b>MODIFY</b> opens the cheat menu.</li><li><b>SELF</b> opens the test menu: the colour test pattern and loading saved screens.</li></ul>
-<h2 id="modify-mode-the-cheats">MODIFY MODE: the cheats</h2>
-<p><img src="imagenes/menu-modify.png" alt="The MODIFY menu"></p>
-<p>This is what you came for. <b>MODIFY STAGE NUMBER</b> and <b>MODIFY PLAYER NUMBER</b> ask for two numbers and store them at <code>0xD31A</code> and <code>0xD31B</code>. Those two addresses are what the twenty-one cheat routines read, one per game.</p>
-<p>The cheat that works for all of them is three instructions, at <code>0x5D13</code>:</p>
-<pre><code>ld a,(0D31Bh)     ; the lives that were asked for
-ld hl,(0D30Ah)    ; and where the game keeps them
-ld (hl),a</code></pre>
-<p><code>0xD30A</code> is a pointer to a variable <b>belonging to the game</b>, and it comes from its header. The rest of each routine is whatever that game needs in particular: how many stages it has, whether the counter has to wrap, whether the score has to be set too.</p>
-<h2 id="the-keys-while-you-play">The keys, while you play</h2>
-<p>The Game Master does not go away when the game starts: it stays <b>inside the game&#x27;s interrupt</b>, running fifty times a second. Three keys, read at <code>0x4F13</code> from rows 1, 6 and 7 of the keyboard:</p>
-<ul><li>one <b>returns to the cartridge&#x27;s menu</b>;</li><li>another <b>freezes</b> the game;</li><li>the third <b>counts up in steps of thirteen</b> (<code>0x4DF3</code>).</li></ul>
-<p>And the sign that it is frozen is not a caption on screen — that would ruin the game&#x27;s own picture — but <b>the CAPS light</b>: <code>0x4E70</code> calls CHGCAP. Freezing also really silences the PSG: <code>0x4E85</code> saves the three channel volumes before zeroing them, and <code>0x4EF8</code> puts them back.</p>
-<h2 id="the-menus-open-on-top-of-the-game">The menus open on top of the game</h2>
-<p><img src="imagenes/menu-principal.png" alt="The disk and tape menu"></p>
-<p><em>On a real machine, the top half of this screen is the game still running.</em></p>
-<p>The disk and tape menus only clear <b><code>0x100</code> bytes from <code>0x3A00</code></b>, that is the bottom eight rows. Everything else stays as it was, and beforehand <code>0x4275</code> has called the routine that carries the game&#x27;s VRAM into RAM so it can be restored on the way out.</p>
-<h2 id="saving-loading-and-printing">Saving, loading and printing</h2>
-<p><img src="imagenes/menu-modo-ranking.png" alt="The RANKING mode"></p>
-<p>The cartridge saves four kinds of data — the screen, the game&#x27;s data, the high score and the score table — to disk or tape, and you do not type the whole filename: it supplies the first letter according to the data (<code>H</code>, <code>S</code>, <code>G</code> or <code>R</code>, from <code>0x68DA</code>), the extension is always <code>VRM</code>, and the game&#x27;s catalogue number goes behind so two games do not overwrite each other&#x27;s files.</p>
-<p>The score table, freshly cleared, comes out with all six places under the house name: <code>KONAMI</code> (<code>0x4A35</code>).</p>
-<p>And it can print. <code>0x7655</code> reads the VRAM point by point and turns it, because the printer prints vertically — eight dots per head stroke — and the screen runs horizontally. A dot is only printed if its ink differs from the background (<code>0x7537</code>): what reaches the paper is the shape, not the colour.</p>
+<div class="w"><nav class="top"><a href="index.html"{% if page.name == "index.md" %} style=color:var(--tinta){% endif %}>Home</a><span style="opacity:.35">|</span><a href="THE-GAME.html"{% if page.name == "THE-GAME.md" %} style=color:var(--tinta){% endif %}>The game</a><a href="THE-SCREENS.html"{% if page.name == "THE-SCREENS.md" %} style=color:var(--tinta){% endif %}>The screens</a><a href="THE-PICTURES.html"{% if page.name == "THE-PICTURES.md" %} style=color:var(--tinta){% endif %}>What the cartridge draws</a><span style="opacity:.35">|</span><a href="CURIOSITIES.html"{% if page.name == "CURIOSITIES.md" %} style=color:var(--tinta){% endif %}>Curiosities</a><span style="opacity:.35">|</span><a href="UNDER-THE-HOOD.html"{% if page.name == "UNDER-THE-HOOD.md" %} style=color:var(--tinta){% endif %}>Under the hood</a><a href="es/{% case page.name %}{% when "THE-GAME.md" %}EL-JUEGO.html{% when "THE-SCREENS.md" %}LAS-PANTALLAS.html{% when "THE-PICTURES.md" %}LAS-IMAGENES.html{% when "CURIOSITIES.md" %}CURIOSIDADES.html{% when "UNDER-THE-HOOD.md" %}POR-DENTRO.html{% else %}index.html{% endcase %}" style="margin-left:auto;color:var(--oro)">Castellano</a></nav>
+{{ content }}
 <footer><p><em>Konami's Game Master</em> was published by Konami in 1986; its catalogue number is RC-735 and it is 16 KB. It is not a game: it is a cheat cartridge that plugs in alongside another one and grants it lives or skips its stages. All rights in the cartridge and in the games it names remain with their holders. This is preservation, study and documentation work, and the cartridge image is not distributed.</p></footer></div>

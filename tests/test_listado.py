@@ -830,13 +830,13 @@ class TestLasCifrasDeLaPortada(unittest.TestCase):
         sys.path.insert(0, os.path.join(RAIZ, "tools"))
 
     def test_la_suma_de_bytes_da_el_cartucho(self):
-        import make_web as W
+        import contenido_web as W
         self.assertEqual(W.CODIGO + W.DATOS, 16384,
                          "codigo + datos tienen que dar los 16384 del cartucho")
 
     def test_las_cifras_son_las_del_listado(self):
         """CODIGO sale del presupuesto y RUTINAS/DENSIDAD, de densidad.py."""
-        import make_web as W
+        import contenido_web as W
         asm = os.path.join(RAIZ, "src", "gamemaster.asm")
         if not os.path.exists(asm):
             self.skipTest("hace falta el listado; ejecuta make listado")
